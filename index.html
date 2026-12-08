@@ -1,1 +1,258 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Do Bat, Ek Gambhir!</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#071b16;color:white;
+ font-family:Arial,sans-serif;text-align:center;
+}
+header{padding:20px 10px}
+h1{font-size:clamp(28px,8vw,48px);margin:5px;color:#ffdb45}
+header p{color:#b9d6c7;margin:8px}
+.game{
+ max-width:650px;margin:auto;padding:14px;
+}
+.scoreboard{
+ display:flex;justify-content:space-around;
+ background:#123d30;border:1px solid #34775a;
+ border-radius:15px;padding:14px;margin-bottom:12px;
+}
+.stat strong{display:block;font-size:25px;color:#ffdb45}
+.stat small{color:#c8e2d5}
+.pitch{
+ height:390px;position:relative;overflow:hidden;
+ border-radius:20px;border:4px solid #d4bd76;
+ background:linear-gradient(#247b4b 0 20%,#b8a16b 20% 100%);
+}
+.stadium{
+ position:absolute;top:0;width:100%;height:75px;
+ background:repeating-linear-gradient(90deg,#153d35 0 22px,#205b45 22px 44px);
+}
+.stadium:after{
+ content:"🏟️  DO BAT, EK GAMBHIR!  🏟️";
+ display:block;padding:20px 0;font-weight:bold;
+ color:#fff;
+}
+.pitchline{
+ position:absolute;top:80px;bottom:0;left:50%;
+ width:2px;background:#fff8;transform:translateX(-50%);
+}
+.ball{
+ position:absolute;z-index:4;top:100px;left:50%;
+ transform:translateX(-50%);
+ width:76px;height:76px;border-radius:50%;
+ background:radial-gradient(circle at 30% 25%,#ff7777,#c40020 70%);
+ border:4px solid white;
+ box-shadow:0 5px 15px #0008;
+ display:flex;align-items:center;justify-content:center;
+ font-size:38px;
+ transition:top .12s linear,left .12s linear;
+}
+.ball:after{
+ content:"😡";position:absolute;bottom:-12px;
+ right:-8px;font-size:22px;
+}
+.batsmen{
+ position:absolute;bottom:12px;width:100%;
+ display:flex;justify-content:space-around;align-items:end;
+}
+.player{width:45%;font-size:52px}
+.player .name{
+ display:block;font-size:18px;font-weight:bold;
+ color:#fff;background:#102f26dd;padding:7px;
+ border-radius:10px;
+}
+.player .face{font-size:45px}
+.player .bat{font-size:34px}
+.controls{
+ display:grid;grid-template-columns:1fr 1fr;
+ gap:12px;margin-top:14px;
+}
+button{
+ border:0;border-radius:14px;padding:18px 8px;
+ font-size:19px;font-weight:bold;color:white;
+ cursor:pointer;touch-action:manipulation;
+}
+#kohli{background:#185ac2}
+#rohit{background:#16834d}
+button:disabled{opacity:.5}
+#start{background:#f3c52e;color:#17251b;width:100%;margin-top:15px}
+#message{
+ min-height:48px;padding:12px;color:#ffe78a;
+ font-weight:bold;font-size:17px;
+}
+.note{font-size:12px;color:#a9c7b8;padding:15px}
+</style>
+</head>
+<body>
+<header>
+<h1>🏏 DO BAT, EK GAMBHIR! 😂</h1>
+<p>Two bats. One angry ball. Total chaos.</p>
+</header>
+
+<main class="game">
+<div class="scoreboard">
+ <div class="stat"><strong id="score">0</strong><small>SCORE</small></div>
+ <div class="stat"><strong id="time">60</strong><small>SECONDS</small></div>
+ <div class="stat"><strong id="combo">0</strong><small>COMBO</small></div>
+</div>
+
+<div class="pitch">
+ <div class="stadium"></div>
+ <div class="pitchline"></div>
+ <div class="ball" id="ball">🏏</div>
+ <div class="batsmen">
+  <div class="player">
+   <div class="face">😎</div>
+   <div class="bat">🏏</div>
+   <span class="name">VIRAT KOHLI</span>
+  </div>
+  <div class="player">
+   <div class="face">😄</div>
+   <div class="bat">🏏</div>
+   <span class="name">ROHIT SHARMA</span>
+  </div>
+ </div>
+</div>
+
+<div id="message">Press START to face the angry ball!</div>
+
+<div class="controls">
+ <button id="kohli" disabled>⬅️ KOHLI SHOT</button>
+ <button id="rohit" disabled>ROHIT SHOT ➡️</button>
+</div>
+
+<button id="start">START GAME 🏏</button>
+</main>
+
+<div class="note">
+Unofficial fan-made parody game. Not affiliated with any
+cricketer, team or cricket organisation.
+</div>
+
+<script>
+const ball=document.getElementById("ball");
+const scoreEl=document.getElementById("score");
+const timeEl=document.getElementById("time");
+const comboEl=document.getElementById("combo");
+const message=document.getElementById("message");
+const startBtn=document.getElementById("start");
+const kohliBtn=document.getElementById("kohli");
+const rohitBtn=document.getElementById("rohit");
+
+let score=0,time=60,combo=0;
+let running=false,target="left",ballReady=false;
+let timer=null,roundTimer=null,round=0;
+
+const comments=[
+ "GAMBHIR IS NOT HAPPY! 😡",
+ "WHAT A SHOT, KING KOHLI! 👑",
+ "ROHIT HAS ENTERED THE CHAT! 😂",
+ "THE BALL NEEDS A BREAK!",
+ "WHAT A SIX! BOOM! 💥",
+ "GAMBHIR NEEDS A TIMEOUT!"
+];
+
+function say(text){message.textContent=text}
+
+function newBall(){
+ if(!running)return;
+ round++;
+ target=Math.random()<0.5?"left":"right";
+ ballReady=false;
+ ball.style.transition="none";
+ ball.style.top="90px";
+ ball.style.left="50%";
+ ball.textContent="🏏";
+
+ setTimeout(()=>{
+  if(!running)return;
+  ball.style.transition="top 1.5s linear, left 1.5s linear";
+  ball.style.top="285px";
+  ball.style.left=target==="left"?"28%":"72%";
+ },50);
+
+ roundTimer=setTimeout(()=>{
+  if(!running)return;
+  if(!ballReady){
+   combo=0;
+   comboEl.textContent=combo;
+   say("MISSED! GAMBHIR WINS THIS BALL! 😤");
+   resetBall();
+  }
+ },1500);
+}
+
+function resetBall(){
+ clearTimeout(roundTimer);
+ ballReady=true;
+ if(running)setTimeout(newBall,650);
+}
+
+function hit(side){
+ if(!running||ballReady)return;
+ ballReady=true;
+ clearTimeout(roundTimer);
+
+ if(side===target){
+  combo++;
+  score+=10+Math.min(combo*2,20);
+  scoreEl.textContent=score;
+  comboEl.textContent=combo;
+  say(combo>=3?"SUPER SHOT! "+comments[Math.floor(Math.random()*comments.length)]:"PERFECT SHOT! 🏏");
+  ball.textContent="💥";
+ }else{
+  combo=0;
+  comboEl.textContent=combo;
+  say("WRONG SIDE! GAMBHIR IS CELEBRATING! 😂");
+  ball.textContent="😡";
+ }
+ setTimeout(()=>{
+  if(running)newBall();
+ },650);
+}
+
+function endGame(){
+ running=false;
+ clearInterval(timer);
+ clearTimeout(roundTimer);
+ kohliBtn.disabled=true;
+ rohitBtn.disabled=true;
+ startBtn.disabled=false;
+ startBtn.textContent="PLAY AGAIN 🔁";
+ say("GAME OVER! FINAL SCORE: "+score+" 🏆");
+}
+
+function startGame(){
+ clearInterval(timer);
+ clearTimeout(roundTimer);
+ score=0;time=60;combo=0;round=0;
+ running=true;ballReady=true;
+ scoreEl.textContent=score;
+ timeEl.textContent=time;
+ comboEl.textContent=combo;
+ kohliBtn.disabled=false;
+ rohitBtn.disabled=false;
+ startBtn.disabled=true;
+ say("HERE COMES GAMBHIR! GET READY! 😡");
+ newBall();
+
+ timer=setInterval(()=>{
+  time--;
+  timeEl.textContent=time;
+  if(time<=0)endGame();
+ },1000);
+}
+
+kohliBtn.addEventListener("click",()=>hit("left"));
+rohitBtn.addEventListener("click",()=>hit("right"));
+startBtn.addEventListener("click",startGame);
+</script>
+</body>
+</html>
+
